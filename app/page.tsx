@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Bookmark } from '@/lib/types';
 import BookmarkList from '@/components/BookmarkList';
-import AddBookmarkForm from '@/components/AddBookmarkForm';
+import Link from 'next/link';
 
 export default function BookmarkManagerPage() {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
@@ -40,7 +40,7 @@ export default function BookmarkManagerPage() {
 
     // Apply tag filter if active
     if (activeTag) {
-      result = result.filter(bookmark => 
+      result = result.filter(bookmark =>
         bookmark.tags.some(tag => tag.toLowerCase() === activeTag.toLowerCase())
       );
     }
@@ -48,8 +48,8 @@ export default function BookmarkManagerPage() {
     // Apply search query
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
-      result = result.filter(bookmark => 
-        bookmark.title.toLowerCase().includes(query) || 
+      result = result.filter(bookmark =>
+        bookmark.title.toLowerCase().includes(query) ||
         bookmark.url.toLowerCase().includes(query)
       );
     }
@@ -83,10 +83,16 @@ export default function BookmarkManagerPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <h1 className="text-3xl font-bold text-gray-900 mb-8 text-center">Bookmark Manager</h1>
-        
-        <AddBookmarkForm onBookmarkAdded={refreshBookmarks} />
-        
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Bookmarks</h1>
+          <Link 
+            href="/add-bookmark"
+            className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg shadow-sm transition-colors duration-200"
+          >
+            Add New
+          </Link>
+        </div>
+
         <div className="mt-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             <div className="flex-1 w-full">
@@ -98,25 +104,25 @@ export default function BookmarkManagerPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            
+
             <div className="flex flex-wrap gap-2">
               <button
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !activeTag 
-                    ? 'bg-blue-500 text-white' 
+                  !activeTag
+                    ? 'bg-blue-500 text-white'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
                 onClick={() => setActiveTag(null)}
               >
                 All
               </button>
-              
+
               {allTags.map(tag => (
                 <button
                   key={tag}
                   className={`px-3 py-1 rounded-full text-sm ${
-                    activeTag === tag 
-                      ? 'bg-blue-500 text-white' 
+                    activeTag === tag
+                      ? 'bg-blue-500 text-white'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                   }`}
                   onClick={() => setActiveTag(tag)}
@@ -126,14 +132,14 @@ export default function BookmarkManagerPage() {
               ))}
             </div>
           </div>
-          
+
           {loading ? (
             <div className="text-center py-8">
               <p>Loading bookmarks...</p>
             </div>
           ) : (
-            <BookmarkList 
-              bookmarks={filteredBookmarks} 
+            <BookmarkList
+              bookmarks={filteredBookmarks}
               onBookmarkUpdated={refreshBookmarks}
               onBookmarkDeleted={refreshBookmarks}
               activeTag={activeTag}
