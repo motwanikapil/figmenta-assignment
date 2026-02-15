@@ -56,13 +56,13 @@ export function generateId(): string {
 // Get all bookmarks, with optional tag filtering
 export async function getAllBookmarks(tag?: string): Promise<Bookmark[]> {
   const collection = await getBookmarksCollection();
-  
+
   const query: any = {};
   if (tag) {
     query.tags = { $in: [tag.toLowerCase()] };
   }
-  
-  const bookmarks = await collection.find(query).toArray();
+
+  const bookmarks = await collection.find(query).sort({ createdAt: -1 }).toArray();
   return bookmarks;
 }
 

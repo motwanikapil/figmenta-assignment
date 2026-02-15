@@ -12,18 +12,19 @@ export async function GET(request: NextRequest) {
   try {
     // Initialize seed data if not already done
     await initializeSeedData();
-    
+
     // Extract tag query parameter
     const tag = request.nextUrl.searchParams.get('tag');
-    
+
     // Get bookmarks with optional tag filtering
+    // Note: We're not using search parameter here because client-side filtering is implemented in the UI
     const bookmarks = await getAllBookmarks(tag || undefined);
-    
+
     return Response.json(bookmarks);
   } catch (error) {
     console.error('Error fetching bookmarks:', error);
     return Response.json(
-      { error: 'Internal server error' }, 
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }

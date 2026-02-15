@@ -22,8 +22,21 @@ export async function connectToDatabase() {
   if (!isConnected) {
     await client.connect();
     await client.db('figmenta-assignment').command({ ping: 1 });
+    
+    // Create indexes for better performance
+    const db = client.db('figmenta-assignment');
+    const bookmarksCollection = db.collection<Bookmark>('bookmarks');
+    
+    // Create index on tags field for faster filtering
+    await bookmarksCollection.createIndex({ tags: 1 });
+    
+    // Create index on createdAt field for faster sorting
+    await bookmarksCollection.createIndex({ createdAt: -1 });
+    
+    // Create index on url field for faster searching
+    await bookmarksCollection.createIndex({ url: 1 });
+    
     isConnected = true;
-    console.log('Connected to MongoDB');
   }
   return client.db('figmenta-assignment');
 }

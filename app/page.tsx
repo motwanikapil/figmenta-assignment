@@ -83,19 +83,11 @@ export default function BookmarkManagerPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <h1 className="text-3xl font-bold text-gray-900">Bookmarks</h1>
-          <Link 
-            href="/add-bookmark"
-            className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg shadow-sm transition-colors duration-200"
-          >
-            Add New
-          </Link>
-        </div>
-
-        <div className="mt-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-            <div className="flex-1 w-full">
+          
+          <div className="flex flex-col md:flex-row w-full md:w-auto gap-3">
+            <div className="flex-1 min-w-0">
               <input
                 type="text"
                 placeholder="Search bookmarks..."
@@ -104,49 +96,58 @@ export default function BookmarkManagerPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
+            
+            <Link 
+              href="/add-bookmark"
+              className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg shadow-sm transition-colors duration-200 whitespace-nowrap flex-shrink-0"
+            >
+              Add New
+            </Link>
+          </div>
+        </div>
 
-            <div className="flex flex-wrap gap-2">
+        <div className="mb-6">
+          <div className="flex flex-wrap gap-2">
+            <button
+              className={`px-3 py-1 rounded-full text-sm ${
+                !activeTag
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              onClick={() => setActiveTag(null)}
+            >
+              All
+            </button>
+
+            {allTags.map(tag => (
               <button
+                key={tag}
                 className={`px-3 py-1 rounded-full text-sm ${
-                  !activeTag
+                  activeTag === tag
                     ? 'bg-blue-500 text-white'
                     : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
                 }`}
-                onClick={() => setActiveTag(null)}
+                onClick={() => setActiveTag(tag)}
               >
-                All
+                {tag}
               </button>
-
-              {allTags.map(tag => (
-                <button
-                  key={tag}
-                  className={`px-3 py-1 rounded-full text-sm ${
-                    activeTag === tag
-                      ? 'bg-blue-500 text-white'
-                      : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  }`}
-                  onClick={() => setActiveTag(tag)}
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
-
-          {loading ? (
-            <div className="text-center py-8">
-              <p>Loading bookmarks...</p>
-            </div>
-          ) : (
-            <BookmarkList
-              bookmarks={filteredBookmarks}
-              onBookmarkUpdated={refreshBookmarks}
-              onBookmarkDeleted={refreshBookmarks}
-              activeTag={activeTag}
-              onClearFilter={() => setActiveTag(null)}
-            />
-          )}
         </div>
+
+        {loading ? (
+          <div className="text-center py-8">
+            <p>Loading bookmarks...</p>
+          </div>
+        ) : (
+          <BookmarkList
+            bookmarks={filteredBookmarks}
+            onBookmarkUpdated={refreshBookmarks}
+            onBookmarkDeleted={refreshBookmarks}
+            activeTag={activeTag}
+            onClearFilter={() => setActiveTag(null)}
+          />
+        )}
       </div>
     </div>
   );
